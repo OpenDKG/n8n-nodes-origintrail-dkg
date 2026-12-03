@@ -1,0 +1,67 @@
+{
+	"name": "n8n-nodes-origintrail-dkg",
+	"version": "0.1.0",
+	"description": "n8n community node for OriginTrail DKG v10 Working and Shared Working Memory.",
+	"license": "MIT",
+	"homepage": "https://github.com/your-handle/n8n-nodes-origintrail-dkg",
+	"keywords": [
+		"n8n-community-node-package",
+		"origintrail",
+		"dkg",
+		"knowledge-graph",
+		"ai-agent",
+		"llm-wiki"
+	],
+	"author": {
+		"name": "Your Name",
+		"email": "you@example.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg.git"
+	},
+	"bugs": {
+		"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg/issues"
+	},
+	"engines": {
+		"node": ">=24"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"scan": "npm run build && npx @n8n/scan-community-package .",
+		"discover": "node scripts/discover.mjs",
+		"release": "n8n-node release"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/OriginTrailDkgApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/OriginTrailDkg/OriginTrailDkg.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^1.4.2",
+		"eslint": "9.39.4",
+		"n8n-workflow": "^3.4.1",
+		"prettier": "3.8.3",
+		"release-it": "20.2.0",
+		"typescript": "5.9.3",
+		"vitest": "^5.1.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

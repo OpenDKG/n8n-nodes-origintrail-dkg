@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema/integration.schema.json",
+	"schemaVersion": "0.1.0",
+	"slug": "n8n-nodes-origintrail-dkg",
+	"name": "OriginTrail DKG for n8n",
+	"description": "n8n community node for OriginTrail DKG v10. Stages research findings in Working Memory, recalls layer-tagged memory with provenance, and shares finalized Knowledge Assets to Shared Working Memory only after explicit Curator approval.",
+	"category": [
+		"n8n",
+		"automation",
+		"agent-memory",
+		"working-memory",
+		"shared-memory",
+		"llm-wiki"
+	],
+	"maintainer": {
+		"github": "@your-handle",
+		"name": "Your Name"
+	},
+	"repo": "https://github.com/your-handle/n8n-nodes-origintrail-dkg",
+	"commit": "0000000000000000000000000000000000000000",
+	"license": "MIT",
+	"requiresDkgNodeVersion": ">=10.0.0",
+	"memoryLayers": ["WM", "SWM"],
+	"v10PrimitivesUsed": ["ContextGraph", "KnowledgeAsset", "Assertion", "Entity", "Curator"],
+	"publicInterfacesUsed": ["http-api"],
+	"targetAgents": ["generic-HTTP", "AutoResearch"],
+	"install": {
+		"kind": "manual",
+		"docsUrl": "https://github.com/your-handle/n8n-nodes-origintrail-dkg#install",
+		"oneLiner": "Install from n8n Settings > Community Nodes, or run npm install n8n-nodes-origintrail-dkg in your n8n user folder (n8n 2.x npm installs). Then add the OriginTrail DKG credential and attach the node to an n8n AI Agent."
+	},
+	"security": {
+		"networkEgress": [],
+		"writeAuthority": [
+			"POST /api/knowledge-assets",
+			"POST /api/knowledge-assets/{name}/wm/write",
+			"POST /api/knowledge-assets/{name}/wm/finalize",
+			"POST /api/knowledge-assets/{name}/swm/share [Curator SHARE]",
+			"POST /api/knowledge-assets/{name}/wm/pull-from",
+			"POST /api/knowledge-assets/{name}/wm/discard"
+		],
+		"credentialsHandled": [],
+		"notes": "Talks only to the operator-configured DKG node URL (local or remote); no other network egress. The DKG bearer token is stored in n8n Credentials, not in this entry; use an agent-scoped token, never the node-admin token. The only Curator-authority operation is swm/share, invoked only after an explicit approval workflow with nonce, approver allowlist and expiry. No auto-share, no VM operations, no postinstall scripts. Read-only calls (GET /api/agent/identity, GET /api/knowledge-assets/{name}, POST /api/query, GET /api/knowledge-assets/swm/share-jobs/{jobId}) are not listed as write authority. npm package: n8n-nodes-origintrail-dkg@0.1.0; publish with GitHub Actions npm provenance."
+	},
+	"trustTier": "community",
+	"designBrief": "https://github.com/your-handle/n8n-nodes-origintrail-dkg/blob/main/docs/DESIGN_BRIEF.md",
+	"demo": "https://github.com/your-handle/n8n-nodes-origintrail-dkg#demo",
+	"promotionPath": "Findings are staged in Working Memory, sealed, and shared to Shared Working Memory only after an explicit Curator approval. Outputs carry a stable provenance envelope (contextGraphId, kaName, layer, author, assertionUri, merkleRoot, ual: null) so Round 2 can add vm/publish and oracle-facing verification without changing the schema. Data is modeled with schema.org and PROV-O so context oracles can consume promoted artifacts.",
+	"fitNotes": "n8n is the orchestration layer for autoresearch: agents ingest arXiv, RSS, chat and research findings, stage them in Working Memory, and a Curator approves SHARE through a Slack or Telegram approval step. Because the node is usable as an n8n AI Agent tool, retrieval and writing collapse into one loop instead of a separate RAG stack."
+}
