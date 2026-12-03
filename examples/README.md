@@ -2,7 +2,9 @@
 
 `stage-finding.json` is an importable starter: Manual Trigger → research item → **Stage Finding**. Replace the Context Graph placeholder and select the credential.
 
-The two full workflows below are planned. Export them from a working n8n instance after the node is installed; do not hand-fake the JSON.
+`working-memory-to-shared-memory.json` is the importable demo workflow: **Stage Finding (WM)** → **Share to Team (SWM)** → **Recall from SWM**. It needs a real Context Graph ID and the `originTrailDkgApi` credential; the Share step is explicit and fails closed.
+
+The two advanced workflows below are documented blueprints. Export them from a working n8n instance after the node is installed; do not hand-fake the JSON.
 
 ## 1. `autoresearch-llm-wiki-curator.json`
 

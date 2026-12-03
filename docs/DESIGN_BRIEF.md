@@ -42,7 +42,7 @@ The node provides the executor and a fail-closed safety interlock. The approval 
 
 ## Adoption
 
-The first users are n8n builders who already run research or content pipelines. The package ships importable workflow blueprints: an autoresearch curator and a grounded recall agent. The node is discoverable in the n8n community panel and installable from the community registry.
+The first users are n8n builders who already run research or content pipelines. The package ships two importable starters (`stage-finding` and `working-memory-to-shared-memory`) and documents the autoresearch curator and grounded recall agent blueprints. The node is discoverable in the n8n community panel and installable from the community registry.
 
 ## Out of scope
 

@@ -1,0 +1,159 @@
+{
+  "updatedAt": "2026-12-03T18:10:33.659Z",
+  "createdAt": "2026-12-03T18:01:23.962Z",
+  "name": "OriginTrail DKG - WM to SWM demo (starter)",
+  "description": null,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a02e71de-f8bf-4b40-82e0-6848efcad1e1",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "contextGraphId": "REPLACE_WITH_CONTEXT_GRAPH_ID",
+        "kaName": "n8n-demo-memory-bridge",
+        "topic": "OriginTrail DKG v10 for n8n agents",
+        "summary": "n8n agents can stage research findings in DKG Working Memory, seal them with a merkle root, and share them to Shared Working Memory only after an explicit Curator approval. Recall returns provenance citations.",
+        "sourceUrl": "https://docs.origintrail.io",
+        "updateMode": "pull_and_update"
+      },
+      "id": "01478ada-bed4-4c18-be7b-31e1717a4b75",
+      "name": "Stage Finding (WM)",
+      "type": "CUSTOM.originTrailDkg",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "shareToTeam",
+        "contextGraphId": "REPLACE_WITH_CONTEXT_GRAPH_ID",
+        "kaName": "={{ $json.provenance.kaName }}",
+        "confirmCuratorShare": true,
+        "approvalNonce": "demo-approval-001",
+        "approvedBy": "demo-curator",
+        "approvedAt": "={{ $now.toISO() }}"
+      },
+      "id": "4e5930a9-e801-46e5-903f-b54af318d0fb",
+      "name": "Share to Team (SWM)",
+      "type": "CUSTOM.originTrailDkg",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "recallMemory",
+        "contextGraphId": "REPLACE_WITH_CONTEXT_GRAPH_ID",
+        "query": "Curator",
+        "limit": 10,
+        "memoryScope": "swm"
+      },
+      "id": "0c7e66d7-270f-4ffc-a8b1-57cd5dd3bf72",
+      "name": "Recall from SWM",
+      "type": "CUSTOM.originTrailDkg",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Setup\n1. Install n8n-nodes-origintrail-dkg.\n2. Create an OriginTrail DKG API credential and select it on each DKG node.\n3. Replace REPLACE_WITH_CONTEXT_GRAPH_ID with a real Context Graph ID.\n4. Execute.\n\nStage Finding writes and seals Working Memory. Share to Team is the explicit Curator SHARE. Recall reads Shared Working Memory with provenance."
+      },
+      "id": "b0a1c2d3-0006-4000-8000-000000000006",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Stage Finding (WM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Finding (WM)": {
+      "main": [
+        [
+          {
+            "node": "Share to Team (SWM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share to Team (SWM)": {
+      "main": [
+        [
+          {
+            "node": "Recall from SWM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "activeVersionId": null,
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "shared": [
+    {
+      "updatedAt": "2026-12-03T18:01:23.967Z",
+      "createdAt": "2026-12-03T18:01:23.967Z",
+      "role": "workflow:owner",
+      "workflowId": "r9ErDXu2QZABKsMt",
+      "projectId": "O4Io5stVio0zFtgf",
+      "project": {
+        "updatedAt": "2026-12-03T15:49:44.173Z",
+        "createdAt": "2026-12-03T15:45:28.115Z",
+        "id": "O4Io5stVio0zFtgf",
+        "name": "DKG Dev <dev@example.local>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "f9d7a68d-0713-4393-b01e-29376aeedb7b"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

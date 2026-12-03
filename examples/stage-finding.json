@@ -34,7 +34,7 @@
 			},
 			"id": "b0a1c2d3-0003-4000-8000-000000000003",
 			"name": "Stage Finding",
-			"type": "originTrailDkg",
+			"type": "CUSTOM.originTrailDkg",
 			"typeVersion": 1,
 			"position": [460, 0]
 		},
