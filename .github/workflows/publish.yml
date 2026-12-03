@@ -33,14 +33,19 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Publish with provenance (OIDC)
+      - name: Publish with provenance
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if npm view "n8n-nodes-origintrail-dkg@$VERSION" version >/dev/null 2>&1; then
             echo "n8n-nodes-origintrail-dkg@$VERSION is already published; skipping publish."
           else
+            if [ -n "$NODE_AUTH_TOKEN" ]; then
+              npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
+            fi
             npm publish --provenance --access public
           fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Scan the published package
         run: |

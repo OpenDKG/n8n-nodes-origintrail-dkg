@@ -13,9 +13,11 @@ This file records the npm bootstrap, the first release, and the migration to Tru
   - `npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.0` → passed all security checks.
 - GitHub repo: `https://github.com/a-51-50/n8n-nodes-origintrail-dkg`.
 - Workflow: `.github/workflows/publish.yml`, triggered by tags matching `*.*.*` and by manual dispatch.
-- The workflow no longer uses a token. It relies on OIDC (`permissions.id-token: write`) and is idempotent: if the version is already on npm it skips publishing and only runs the scanner.
+- The workflow is **OIDC-ready** but currently falls back to the `NPM_TOKEN` GitHub Actions secret: if no trusted publisher exists, npm uses the token; once OIDC is configured, npm prefers OIDC automatically.
+- It is idempotent: if the version is already on npm it skips publishing and only runs the scanner.
 - Tag `0.1.0` points at `4c0e94b`.
 - First release notes: npm created the public `0.0.0-stage` placeholder and released `0.1.0` a few minutes later, after the new-package review. The original publish run (`47150692366`) failed only in its post-publish scan because the package was still unavailable at that moment. The scan passes now; the workflow retries it for future releases.
+- **Trusted Publishing is deferred (2026-12-03).** npm requires a security key / Windows Hello for 2FA, and this PC has Windows Hello disabled (`NgcSet: NO`), so device registration failed with `Device registration failed`. The temporary token stays valid until OIDC is set up.
 
 ## One-time first publish (completed)
 
@@ -40,11 +42,19 @@ npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.0
 
 > Security: a bypass-2FA token with All Packages can publish anything under the account. Keep it short-lived, never commit it, and delete it as soon as OIDC is validated.
 
-## Remaining: switch to Trusted Publishing (OIDC)
+## Remaining: switch to Trusted Publishing (OIDC) — deferred
+
+**Status: deferred on 2026-12-03.** The package is live and the token still publishes. Resume this section when a security key is available.
+
+Why it is blocked:
+
+- npm 2FA uses WebAuthn security keys (Windows Hello, passkey, or a hardware key), not authenticator-app codes.
+- `dsregcmd /status` reports `NgcSet: NO` on this PC, so registering a security key fails with `Device registration failed`.
+- To resume: set a Windows Hello PIN (Settings → Accounts → Sign-in options → PIN), use a phone passkey, or plug in a hardware security key. Then continue below.
 
 The package now exists, so a Trusted Publisher can be configured. This step **requires interactive 2FA on npmjs.com**; a bypass-2FA token is explicitly forbidden from changing trust settings (`E403`), which is why it cannot be automated with the token.
 
-1. Open **https://www.npmjs.com/package/n8n-nodes-origintrail-dkg/settings** (Package → Settings → **Trusted Publisher** → **GitHub Actions**) and sign in with 2FA.
+1. Open **https://www.npmjs.com/package/n8n-nodes-origintrail-dkg/access** (Package → Settings → **Trusted Publisher** → **GitHub Actions**) and sign in with 2FA.
 2. Configure exactly:
    - Organization or user: `a-51-50`
    - Repository: `n8n-nodes-origintrail-dkg`
@@ -64,11 +74,13 @@ gh secret delete NPM_TOKEN --repo a-51-50/n8n-nodes-origintrail-dkg
 The workflow is already prepared for this:
 
 - `permissions.id-token: write` and `contents: read`.
-- No `NODE_AUTH_TOKEN`, no `.npmrc` auth line.
 - `npm publish --provenance --access public`; npm automatically uses OIDC when a trusted publisher exists.
+- Until OIDC is validated, the step falls back to `NODE_AUTH_TOKEN` from the `NPM_TOKEN` secret.
 - Node 24, which satisfies npm CLI `11.5.1+` / Node `22.14+`.
 - The publish step skips an already-published version, so a re-run cannot fail on a duplicate.
 - The scan step retries for up to two minutes, avoiding the `0.1.0` race.
+
+After the first successful OIDC publish, remove the `NODE_AUTH_TOKEN` environment variable and the `npm config set` fallback from the workflow.
 
 ## If OIDC is not acceptable
 
