@@ -2,6 +2,8 @@
 
 The pre-filled entry is `registry/n8n-nodes-origintrail-dkg.json`.
 
+Before opening the PR, complete [`PUBLISHING.md`](PUBLISHING.md): the package must be published to npm and the temporary bypass-2FA token must be replaced by Trusted Publishing (OIDC).
+
 ## Steps
 
 1. Fork `https://github.com/OriginTrail/dkg-integrations`.

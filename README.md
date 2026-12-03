@@ -134,6 +134,10 @@ Advanced recovery fields are 10.1.x-era; handle unknown codes generically on 10.
 
 A recorded walkthrough will be linked here after the first end-to-end run: AI Agent stages a finding, a Curator approves in Slack (or the Wait/Form fallback), the asset is shared to SWM with `swmShared: true`, and a second agent recalls it with provenance.
 
+## Publishing
+
+The one-time npm bootstrap and the planned migration to Trusted Publishing (OIDC) are recorded in [`docs/PUBLISHING.md`](docs/PUBLISHING.md). The bypass-2FA token is temporary and must be deleted after the first publish.
+
 ## Registry submission
 
 The pre-filled entry is in `registry/n8n-nodes-origintrail-dkg.json`. Copy it to `integrations/` in a fork of `OriginTrail/dkg-integrations`, replace the placeholders, and validate locally. See `docs/REGISTRY.md`.
