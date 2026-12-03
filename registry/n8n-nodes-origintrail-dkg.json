@@ -16,7 +16,7 @@
 		"github": "@a-51-50",
 		"name": "a-51-50"
 	},
-	"repo": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg",
+	"repo": "https://github.com/OpenDKG/n8n-nodes-origintrail-dkg",
 	"commit": "c7508ba7c989a6f0079f18f72b9daba32b7edfab",
 	"license": "MIT",
 	"requiresDkgNodeVersion": ">=10.0.0",
@@ -26,7 +26,7 @@
 	"targetAgents": ["generic-HTTP"],
 	"install": {
 		"kind": "manual",
-		"docsUrl": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg#install",
+		"docsUrl": "https://opendkg.org/n8n/#install",
 		"oneLiner": "Install from n8n Settings > Community Nodes, or run npm install n8n-nodes-origintrail-dkg in your n8n user folder (n8n 2.x npm installs). Then add the OriginTrail DKG credential and attach the node to an n8n AI Agent."
 	},
 	"security": {
@@ -43,8 +43,8 @@
 		"notes": "Talks only to the operator-configured DKG node URL (local or remote); no other network egress. The DKG bearer token is stored in n8n Credentials, not in this entry; use an agent-scoped token, never the node-admin token. The only Curator-authority operation is swm/share, invoked only after an explicit approval workflow with nonce, approver allowlist and expiry. No auto-share, no VM operations, no postinstall scripts. Read-only calls (GET /api/agent/identity, GET /api/knowledge-assets/{name}, POST /api/query, GET /api/knowledge-assets/swm/share-jobs/{jobId}) are not listed as write authority. npm package: n8n-nodes-origintrail-dkg@0.1.2; publish with GitHub Actions npm provenance."
 	},
 	"trustTier": "community",
-	"designBrief": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg/blob/main/docs/DESIGN_BRIEF.md",
-	"demo": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg/blob/main/docs/demo.mp4",
+	"designBrief": "https://github.com/OpenDKG/n8n-nodes-origintrail-dkg/blob/main/docs/DESIGN_BRIEF.md",
+	"demo": "https://opendkg.org/n8n/#demo",
 	"promotionPath": "Findings are staged in Working Memory, sealed, and shared to Shared Working Memory only after an explicit Curator approval. Outputs carry a stable provenance envelope (contextGraphId, kaName, layer, author, assertionUri, merkleRoot, ual: null) so Round 2 can add vm/publish and oracle-facing verification without changing the schema. Data is modeled with schema.org and PROV-O so context oracles can consume promoted artifacts.",
 	"fitNotes": "n8n is the orchestration layer for autoresearch: agents ingest arXiv, RSS, chat and research findings, stage them in Working Memory, and a Curator approves SHARE through a Slack or Telegram approval step. Because the node is usable as an n8n AI Agent tool, retrieval and writing collapse into one loop instead of a separate RAG stack."
 }
