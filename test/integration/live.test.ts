@@ -1,7 +1,24 @@
 /* eslint-disable @n8n/community-nodes/no-restricted-globals */
+/* eslint-disable @n8n/community-nodes/no-restricted-imports */
 /* eslint-disable @n8n/community-nodes/require-node-api-error */
 // Test-only harness: it is not part of the published node package.
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+try {
+	const envText = readFileSync(new URL('./.env.local', import.meta.url), 'utf8');
+	for (const line of envText.split(/\r?\n/)) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith('#')) continue;
+		const equals = trimmed.indexOf('=');
+		if (equals < 1) continue;
+		const key = trimmed.slice(0, equals);
+		const value = trimmed.slice(equals + 1);
+		if (!process.env[key]) process.env[key] = value;
+	}
+} catch {
+	// No local env file: the suite stays skipped.
+}
 import { DkgClient } from '../../nodes/OriginTrailDkg/lib/client';
 import { DkgApiError } from '../../nodes/OriginTrailDkg/lib/errors';
 import { buildFindingQuads, buildKeywordQuery } from '../../nodes/OriginTrailDkg/lib/quads';

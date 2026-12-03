@@ -13,6 +13,7 @@ This is the sanitized contract summary. The full installed skill is pulled with 
 | Operation | Route | Body |
 |---|---|---|
 | Identity | `GET /api/agent/identity` | — |
+| Register agent | `POST /api/agent/register` | `{ name, framework?, publicKey? }` (node-admin token); returns `agentAddress` + `authToken` |
 | Create WM draft | `POST /api/knowledge-assets` | `{ contextGraphId, name }` |
 | Write quads | `POST /api/knowledge-assets/{name}/wm/write` | `{ contextGraphId, quads: [{ subject, predicate, object }] }` |
 | Finalize / seal | `POST /api/knowledge-assets/{name}/wm/finalize` | `{ contextGraphId }` |

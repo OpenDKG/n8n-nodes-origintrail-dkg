@@ -65,6 +65,22 @@ Do not hardcode “n8n 2.x” in one place and “n8n 3.0” in another. After `
 
 `POST /api/query` with `view: "working-memory"` requires `agentAddress`. The client passes it from the credential identity. Do not drop it when refactoring.
 
+### Finalize signer: use a custodial agent token
+
+The node-admin token’s `/api/agent/identity` returns a peer identity, not an EVM agent. `wm/finalize` then falls back to the publisher and can fail with:
+
+```text
+signAuthorAttestationAsPublisher: failed to resolve a signer for 0x...
+```
+
+The working flow is:
+
+1. With the node-admin token, `POST /api/agent/register` `{ name, framework }`.
+2. Use the returned `authToken` as `DKG_TEST_AUTH_TOKEN` (or in the n8n credential).
+3. Create the test Context Graph with that agent token.
+
+`scripts/setup-test-agent.mjs` automates this and writes the gitignored `test/integration/.env.local`. Never use the node-admin token as the agent token in tests.
+
 ### `/api/memory/search`
 
 The local 10.0.26 skill does **not** document it, but the route exists on the node. Treat it as a capability probe: try it, and fall back to the lexical SPARQL query when it returns 404 or an unexpected shape. Label the result `dkg-memory-search` or `sparql-lexical-fallback`; never call the SPARQL fallback semantic.

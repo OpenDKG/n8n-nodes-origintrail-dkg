@@ -12,3 +12,4 @@ yarn-error.log*
 !.vscode/extensions.json
 docs/dkg-skill.md
 docs/dkg-skill.meta.json
+test/integration/.env.local

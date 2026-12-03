@@ -13,4 +13,6 @@ All notable changes to this project will be documented in this file.
 - Zero-dependency DKG HTTP client, lifecycle state machine, share recovery matrix, quad builder and provenance envelope.
 - Unit tests for quads, lifecycle planning, share classification and provenance.
 - Discovery script for `/.well-known/skill.md`.
+- Live lifecycle integration harness and `test:setup` custodial-agent bootstrap.
+- Verified live against DKG 10.0.27 (mock chain, managed Oxigraph, curated Context Graph).
 - Registry entry draft and bounty documentation skeleton.

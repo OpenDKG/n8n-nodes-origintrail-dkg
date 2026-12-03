@@ -68,7 +68,7 @@ npm run dev
 
 `npm run dev` starts n8n with the node loaded. On n8n 3.0 it needs Docker or Podman; use `--external-n8n` if you run n8n yourself.
 
-`npm run test:integration` is skipped by default. It runs writes and a SHARE against a disposable dev/testnet node; see `test/integration/README.md` for the `DKG_TEST_*` environment variables. Never point it at mainnet.
+`npm run test:integration` is skipped by default. On a disposable dev/testnet node, run `npm run test:setup` first with `DKG_ADMIN_TOKEN`; it registers a custodial agent, creates a curated Context Graph, and writes a local `.env.local` (gitignored). See `test/integration/README.md`. Never point it at mainnet.
 
 ## Operations
 

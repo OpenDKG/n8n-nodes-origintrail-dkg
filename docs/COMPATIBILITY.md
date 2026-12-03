@@ -20,4 +20,11 @@
 
 The local node on port 9320 is a mainnet-base edge node with the publisher disabled. Use a **dev/testnet** node and a test Context Graph for integration tests. Do not run write/share tests against mainnet.
 
-The live suite is `test/integration/live.test.ts`; it is skipped unless `DKG_TEST_NODE_URL`, `DKG_TEST_AUTH_TOKEN`, `DKG_TEST_CG_ID` and `DKG_TEST_ALLOW_WRITES=true` are set. Run it with `npm run test:integration`.
+The live suite is `test/integration/live.test.ts`; it is skipped unless `DKG_TEST_NODE_URL`, `DKG_TEST_AUTH_TOKEN`, `DKG_TEST_CG_ID` and `DKG_TEST_ALLOW_WRITES=true` are set.
+
+Verified live on **DKG 10.0.27**, mock chain `31337`, managed Oxigraph on `7878`, API on `19200`:
+
+- `npm run test:setup` registered a custodial agent and created a curated Context Graph.
+- `npm run test:integration` passed the full WM → finalize → SWM → pull → update → discard lifecycle.
+
+Use the **agent token** returned by `POST /api/agent/register`, not the node-admin token. The admin token resolves to a peer identity and cannot sign the author attestation at finalize. `test:setup` handles this and writes the gitignored `test/integration/.env.local`.

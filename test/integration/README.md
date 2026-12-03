@@ -2,27 +2,50 @@
 
 This suite is **skipped by default**. It runs writes and a SHARE, so it must point at a disposable dev/testnet DKG node and a disposable Context Graph.
 
-## Required environment
+## Quick start (recommended)
+
+On a disposable dev node with a node-admin token available:
+
+```bash
+DKG_TEST_NODE_URL=http://127.0.0.1:19200 \
+DKG_ADMIN_TOKEN=<node-admin token> \
+npm run test:setup
+```
+
+`test:setup`:
+
+1. calls `POST /api/agent/register` and creates a **custodial agent** (the node holds its signing key);
+2. creates a curated Context Graph with that agent token;
+3. writes `test/integration/.env.local` (gitignored) with the agent token, node URL, CG ID and `DKG_TEST_ALLOW_WRITES=true`.
+
+Then run:
+
+```bash
+npm run test:integration
+```
+
+The test loads `.env.local` automatically. The agent token is never printed.
+
+## Why this flow
+
+The node-admin token resolves to a peer identity, not an EVM agent. `wm/finalize` needs a registered local agent signer; using the admin token produces:
+
+```text
+signAuthorAttestationAsPublisher: failed to resolve a signer for 0x...
+```
+
+Registering a custodial agent and using its `authToken` gives the node a local signing key. Do not put the admin token in the test env.
+
+## Manual environment
+
+If you do not use `test:setup`:
 
 ```bash
 DKG_TEST_NODE_URL=http://127.0.0.1:19200
 DKG_TEST_AUTH_TOKEN=<agent-scoped token>
-DKG_TEST_CG_ID=<disposable Context Graph ID>
+DKG_TEST_CG_ID=<curated Context Graph ID created by that agent>
 DKG_TEST_ALLOW_WRITES=true
-```
-
-Optional:
-
-```bash
 DKG_TEST_KA_PREFIX=n8n-e2e
-```
-
-`DKG_AUTH_TOKEN` is accepted as a fallback for `DKG_TEST_AUTH_TOKEN`.
-
-## Run
-
-```bash
-npm run test:integration
 ```
 
 ## What it covers
