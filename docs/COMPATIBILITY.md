@@ -28,3 +28,19 @@ Verified live on **DKG 10.0.27**, mock chain `31337`, managed Oxigraph on `7878`
 - `npm run test:integration` passed the full WM → finalize → SWM → pull → update → discard lifecycle.
 
 Use the **agent token** returned by `POST /api/agent/register`, not the node-admin token. The admin token resolves to a peer identity and cannot sign the author attestation at finalize. `test:setup` handles this and writes the gitignored `test/integration/.env.local`.
+
+### Node UI shows “Node unavailable”
+
+The dashboard injects the first auth token it finds. If `auth.token` still contains its comment line, or `config.auth.tokens` contains that comment, the UI injects `# DKG node API token...` and `/api/status` fails with a warning like:
+
+```text
+[dkg-ui] /api/status unreachable (timeout/5xx/network) — falling back to demo (mock) data.
+```
+
+Fix:
+
+1. `auth.token` should contain only the token line (no `#` comment).
+2. `config.auth.tokens` should be `[]` or contain only real tokens, never the comment.
+3. Restart the daemon and hard-reload the UI with a cache-busting query.
+
+`dkg auth rotate` writes the comment line again; repeat this check after a rotation.
