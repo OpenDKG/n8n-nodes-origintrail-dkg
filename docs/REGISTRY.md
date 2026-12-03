@@ -2,7 +2,7 @@
 
 The pre-filled entry is `registry/n8n-nodes-origintrail-dkg.json`.
 
-Before opening the PR, the package must be published to npm (done: `0.1.0` with provenance). Trusted Publishing (OIDC) is a follow-up hardening item and does not block the registry PR; see [`PUBLISHING.md`](PUBLISHING.md).
+Before opening the PR, the package must be published to npm (done: `0.1.1` with provenance). Trusted Publishing (OIDC) is a follow-up hardening item and does not block the registry PR; see [`PUBLISHING.md`](PUBLISHING.md).
 
 ## Steps
 

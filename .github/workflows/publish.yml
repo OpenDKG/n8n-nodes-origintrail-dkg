@@ -50,11 +50,11 @@ jobs:
       - name: Scan the published package
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             if npx @n8n/scan-community-package "n8n-nodes-origintrail-dkg@$VERSION"; then
               exit 0
             fi
-            echo "Scan attempt $attempt failed; retrying in 20s..."
-            sleep 20
+            echo "Scan attempt $attempt failed; retrying in 30s..."
+            sleep 30
           done
           exit 1
