@@ -132,7 +132,7 @@ Advanced recovery fields are 10.1.x-era; handle unknown codes generically on 10.
 
 ## Demo
 
-[Watch the 29-second walkthrough](docs/demo.mp4): an n8n workflow stages a research finding in Working Memory, seals it, shares it to Shared Working Memory after an explicit Curator confirmation, and recalls it with provenance.
+[Watch the narrated 1080p walkthrough (1m 48s)](docs/demo.mp4): explains the three-layer DKG v10 architecture, fail-closed Curator SHARE gate, live n8n workflow execution (Working Memory → Shared Working Memory → Recall), provenance JSON output, and package security verification.
 
 ![OriginTrail DKG workflow in n8n](docs/demo-workflow.png)
 
