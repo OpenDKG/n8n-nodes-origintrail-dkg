@@ -7,13 +7,17 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
 import { DkgClient } from './lib/client';
 import { DkgApiError, isRecord } from './lib/errors';
 import { buildFindingQuads, buildKeywordQuery, isQuad, slugifyKaName } from './lib/quads';
 import { buildProvenance } from './lib/provenance';
 import { classifyAsset, planStage, type StageUpdateMode } from './lib/state-machine';
-import { classifyShareResponse } from './lib/share-matrix';
+import {
+	classifyShareJob,
+	classifyShareResponse,
+	type ShareJobOutcome,
+} from './lib/share-matrix';
 import type { DkgHttp, Identity, Quad } from './lib/types';
 
 function stringParam(
@@ -765,7 +769,137 @@ async function runRecall(
 	};
 }
 
-async function runShare(
+const SHARE_MAX_ATTEMPTS = 3;
+const SHARE_MAX_POLLS = 15;
+const SHARE_POLL_INTERVAL_MS = 1_000;
+const SHARE_RETRY_BASE_MS = 2_000;
+
+function makeShareResult(
+	ctx: IExecuteFunctions,
+	contextGraphId: string,
+	kaName: string,
+	itemIndex: number,
+	handoffPending: boolean,
+	summary: string,
+	jobId?: string,
+	recoveryStatusUrl?: string,
+): IDataObject {
+	return {
+		summary,
+		provenance: buildProvenance({
+			contextGraphId,
+			kaName,
+			memoryLayer: 'shared-working-memory',
+			swmShared: true,
+			handoffPending,
+		}) as unknown as IDataObject,
+		data: {
+			outcome: handoffPending ? 'handoff_pending' : 'shared',
+			jobId: jobId ?? null,
+			recoveryStatusUrl: recoveryStatusUrl ?? null,
+			approvalNonce: stringParam(ctx, 'approvalNonce', itemIndex, '') || null,
+			approvedBy: stringParam(ctx, 'approvedBy', itemIndex, '') || null,
+			approvedAt: stringParam(ctx, 'approvedAt', itemIndex, '') || null,
+		},
+	};
+}
+
+function shareJobResult(
+	ctx: IExecuteFunctions,
+	contextGraphId: string,
+	kaName: string,
+	itemIndex: number,
+	job: ShareJobOutcome,
+): IDataObject {
+	if (job.kind === 'succeeded') {
+		return makeShareResult(
+			ctx,
+			contextGraphId,
+			kaName,
+			itemIndex,
+			false,
+			job.message,
+			job.jobId,
+			job.recoveryStatusUrl,
+		);
+	}
+	if (job.kind === 'repair_pending') {
+		return makeShareResult(
+			ctx,
+			contextGraphId,
+			kaName,
+			itemIndex,
+			true,
+			job.message,
+			job.jobId,
+			job.recoveryStatusUrl,
+		);
+	}
+	if (job.kind === 'failed' || job.kind === 'signer_unavailable' || job.kind === 'unknown') {
+		throw new NodeOperationError(ctx.getNode(), job.message, {
+			itemIndex,
+			description: job.jobId ? `Share job ${job.jobId}` : job.recoveryStatusUrl,
+		});
+	}
+	throw new NodeOperationError(
+		ctx.getNode(),
+		`${job.message}${job.jobId ? ` Job: ${job.jobId}.` : ''} Do not resend; inspect the job.`,
+		{ itemIndex, description: job.recoveryStatusUrl },
+	);
+}
+
+async function waitForShareJob(
+	ctx: IExecuteFunctions,
+	client: DkgClient,
+	jobId: string | undefined,
+	recoveryStatusUrl: string | undefined,
+	itemIndex: number,
+): Promise<ShareJobOutcome | null> {
+	if (!jobId) return null;
+
+	let last: ShareJobOutcome = {
+		kind: 'pending',
+		message: 'Share job is still running. Poll it; do not resend.',
+		jobId,
+		recoveryStatusUrl,
+	};
+
+	for (let poll = 0; poll < SHARE_MAX_POLLS; poll++) {
+		try {
+			last = classifyShareJob(await client.shareJob(jobId));
+		} catch (error) {
+			if (error instanceof DkgApiError && error.status === 404) return last;
+			throw new NodeOperationError(
+				ctx.getNode(),
+				`Could not read share job ${jobId}: ${errorMessage(error)}`,
+				{ itemIndex, description: recoveryStatusUrl },
+			);
+		}
+		if (last.kind !== 'pending') return last;
+		await sleep(SHARE_POLL_INTERVAL_MS);
+	}
+	return last;
+}
+
+async function tryReconcileShare(
+	client: DkgClient,
+): Promise<{ jobId?: string; recoveryStatusUrl?: string } | null> {
+	try {
+		const response = await client.reconcileShares();
+		const candidates = Array.isArray(response) ? response : [response];
+		for (const candidate of candidates) {
+			const job = classifyShareJob(candidate);
+			if (job.jobId) {
+				return { jobId: job.jobId, recoveryStatusUrl: job.recoveryStatusUrl };
+			}
+		}
+	} catch {
+		// Best effort. If reconciliation is unavailable, the caller gets an explicit inspect-only error.
+	}
+	return null;
+}
+
+export async function runShare(
 	ctx: IExecuteFunctions,
 	client: DkgClient,
 	itemIndex: number,
@@ -786,40 +920,110 @@ async function runShare(
 		);
 	}
 
-	let outcome;
-	try {
-		const response = await client.share(contextGraphId, kaName);
-		outcome = classifyShareResponse(200, response);
-	} catch (error) {
-		if (error instanceof DkgApiError) {
-			outcome = classifyShareResponse(error.status ?? 0, error.body);
-		} else {
-			throw new NodeOperationError(ctx.getNode(), errorMessage(error), { itemIndex });
+	for (let attempt = 1; attempt <= SHARE_MAX_ATTEMPTS; attempt++) {
+		let outcome: ReturnType<typeof classifyShareResponse>;
+		try {
+			const response = await client.share(contextGraphId, kaName);
+			outcome = classifyShareResponse(200, response);
+		} catch (error) {
+			if (error instanceof DkgApiError) {
+				outcome = classifyShareResponse(error.status ?? 0, error.body);
+			} else {
+				const reconciled = await tryReconcileShare(client);
+				if (!reconciled?.jobId) {
+					throw new NodeOperationError(
+						ctx.getNode(),
+						`Share outcome is unknown: ${errorMessage(error)}. Inspect the Knowledge Asset and its job; do not resend blindly.`,
+						{ itemIndex },
+					);
+				}
+				const job = await waitForShareJob(
+					ctx,
+					client,
+					reconciled.jobId,
+					reconciled.recoveryStatusUrl,
+					itemIndex,
+				);
+				if (job) return shareJobResult(ctx, contextGraphId, kaName, itemIndex, job);
+				throw new NodeOperationError(
+					ctx.getNode(),
+					'Share outcome is owned by a recovery job that is still running. Do not resend; inspect the job.',
+					{ itemIndex, description: reconciled.recoveryStatusUrl },
+				);
+			}
 		}
+
+		if (outcome.kind === 'shared' || outcome.kind === 'shared_handoff_pending') {
+			return makeShareResult(
+				ctx,
+				contextGraphId,
+				kaName,
+				itemIndex,
+				outcome.kind === 'shared_handoff_pending',
+				outcome.message,
+				outcome.jobId,
+				outcome.recoveryStatusUrl,
+			);
+		}
+
+		if (outcome.kind === 'existing_job' || outcome.kind === 'recovery_pending') {
+			const job = await waitForShareJob(
+				ctx,
+				client,
+				outcome.jobId,
+				outcome.recoveryStatusUrl,
+				itemIndex,
+			);
+			if (job) return shareJobResult(ctx, contextGraphId, kaName, itemIndex, job);
+			throw new NodeOperationError(
+				ctx.getNode(),
+				`${outcome.message} No job ID was returned; inspect the Knowledge Asset.`,
+				{ itemIndex, description: outcome.recoveryStatusUrl },
+			);
+		}
+
+		if (outcome.kind === 'post_commit_repair') {
+			if (outcome.jobId) {
+				const job = await waitForShareJob(
+					ctx,
+					client,
+					outcome.jobId,
+					outcome.recoveryStatusUrl,
+					itemIndex,
+				);
+				if (job) return shareJobResult(ctx, contextGraphId, kaName, itemIndex, job);
+			}
+			return makeShareResult(
+				ctx,
+				contextGraphId,
+				kaName,
+				itemIndex,
+				true,
+				outcome.message,
+				outcome.jobId,
+				outcome.recoveryStatusUrl,
+			);
+		}
+
+		if (outcome.kind === 'retry_same_asset' && attempt < SHARE_MAX_ATTEMPTS) {
+			await sleep(SHARE_RETRY_BASE_MS * attempt);
+			continue;
+		}
+
+		throw new NodeOperationError(ctx.getNode(), outcome.message, {
+			itemIndex,
+			description:
+				[outcome.jobId ? `Job ${outcome.jobId}` : '', outcome.recoveryStatusUrl ?? '']
+					.filter(Boolean)
+					.join(' · ') || undefined,
+		});
 	}
 
-	if (outcome.kind !== 'shared' && outcome.kind !== 'shared_handoff_pending') {
-		throw new NodeOperationError(ctx.getNode(), outcome.message, { itemIndex });
-	}
-
-	return {
-		summary: outcome.message,
-		provenance: buildProvenance({
-			contextGraphId,
-			kaName,
-			memoryLayer: 'shared-working-memory',
-			swmShared: true,
-			handoffPending: outcome.kind === 'shared_handoff_pending',
-		}) as unknown as IDataObject,
-		data: {
-			outcome: outcome.kind,
-			jobId: outcome.jobId ?? null,
-			recoveryStatusUrl: outcome.recoveryStatusUrl ?? null,
-			approvalNonce: stringParam(ctx, 'approvalNonce', itemIndex, '') || null,
-			approvedBy: stringParam(ctx, 'approvedBy', itemIndex, '') || null,
-			approvedAt: stringParam(ctx, 'approvedAt', itemIndex, '') || null,
-		},
-	};
+	throw new NodeOperationError(
+		ctx.getNode(),
+		'Share retry budget exhausted. Inspect the Knowledge Asset and job; do not create a replacement.',
+		{ itemIndex },
+	);
 }
 
 async function runLifecycle(

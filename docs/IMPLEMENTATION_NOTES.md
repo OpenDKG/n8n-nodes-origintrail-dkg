@@ -48,6 +48,8 @@ Do not hardcode “n8n 2.x” in one place and “n8n 3.0” in another. After `
 
 `jobCreated` is a publish field; do not use it for share. Use the share-specific fields above.
 
+`runShare` implements the matrix: it polls `existingJobId`/`recoveryJobId`, retries only `retry_same_asset` with bounded backoff, treats `post_commit_repair` as a committed `handoffPending` result, and attempts `share-jobs/reconcile` when the HTTP outcome is unknown. It never creates a replacement KA.
+
 ### Lifecycle state machine
 
 `nodes/OriginTrailDkg/lib/state-machine.ts` handles:

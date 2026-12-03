@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyShareResponse } from '../nodes/OriginTrailDkg/lib/share-matrix';
+import { classifyShareJob, classifyShareResponse } from '../nodes/OriginTrailDkg/lib/share-matrix';
 
 describe('classifyShareResponse', () => {
 	it('confirms a clean share', () => {
@@ -81,5 +81,50 @@ describe('classifyShareResponse', () => {
 	it('parses a JSON string body', () => {
 		const outcome = classifyShareResponse(200, JSON.stringify({ swmShared: true }));
 		expect(outcome.kind).toBe('shared');
+	});
+});
+
+describe('classifyShareJob', () => {
+	it('recognizes a succeeded job', () => {
+		const outcome = classifyShareJob({ state: 'succeeded', jobId: 'job-1' });
+		expect(outcome.kind).toBe('succeeded');
+		expect(outcome.jobId).toBe('job-1');
+	});
+
+	it('recognizes queued and running jobs as pending', () => {
+		expect(classifyShareJob({ state: 'queued' }).kind).toBe('pending');
+		expect(classifyShareJob({ state: 'running' }).kind).toBe('pending');
+		expect(classifyShareJob({ state: 'failed_retrying' }).kind).toBe('pending');
+	});
+
+	it('recognizes a post-commit repair', () => {
+		const outcome = classifyShareJob({
+			state: 'failed',
+			lastError: { diagnosticCode: 'PROMOTE_POST_COMMIT_FAILURE' },
+		});
+		expect(outcome.kind).toBe('repair_pending');
+	});
+
+	it('recognizes a missing signer', () => {
+		const outcome = classifyShareJob({
+			state: 'failed',
+			lastError: { code: 'KA_SHARE_INVENTORY_SIGNER_UNAVAILABLE' },
+		});
+		expect(outcome.kind).toBe('signer_unavailable');
+	});
+
+	it('recognizes a terminal failure', () => {
+		const outcome = classifyShareJob({
+			state: 'failed',
+			lastError: { code: 'SOME_FAILURE', message: 'boom' },
+		});
+		expect(outcome.kind).toBe('failed');
+		expect(outcome.message).toContain('boom');
+	});
+
+	it('unwraps a nested job object', () => {
+		const outcome = classifyShareJob({ job: { state: 'succeeded', id: 'job-2' } });
+		expect(outcome.kind).toBe('succeeded');
+		expect(outcome.jobId).toBe('job-2');
 	});
 });

@@ -198,3 +198,107 @@ export function classifyShareResponse(status: number, body: unknown): ShareOutco
 		recoveryStatusUrl,
 	};
 }
+
+export type ShareJobOutcomeKind =
+	| 'succeeded'
+	| 'pending'
+	| 'repair_pending'
+	| 'failed'
+	| 'signer_unavailable'
+	| 'unknown';
+
+export interface ShareJobOutcome {
+	kind: ShareJobOutcomeKind;
+	message: string;
+	jobId?: string;
+	recoveryStatusUrl?: string;
+}
+
+/**
+ * Classify a `GET /api/knowledge-assets/swm/share-jobs/{jobId}` body.
+ * Handles both the direct job object and `{ job: {...} }`.
+ */
+export function classifyShareJob(body: unknown): ShareJobOutcome {
+	const outer = recordOf(body);
+	const job = isRecord(outer.job) ? outer.job : outer;
+	const state = (readString(job, 'state') ?? readString(job, 'status') ?? '').toLowerCase();
+	const code = diagnosticCode(job);
+	const jobId =
+		readString(job, 'jobId') ??
+		readString(job, 'id') ??
+		readString(outer, 'jobId') ??
+		readString(outer, 'recoveryJobId');
+	const recoveryStatusUrl =
+		readString(job, 'recoveryStatusUrl') ?? readString(outer, 'recoveryStatusUrl');
+	const lastError = isRecord(job.lastError) ? job.lastError : undefined;
+	const lastErrorCode = lastError ? readString(lastError, 'code') : undefined;
+	const lastErrorMessage = lastError ? readString(lastError, 'message') : undefined;
+
+	if (code === 'PROMOTE_POST_COMMIT_FAILURE') {
+		return {
+			kind: 'repair_pending',
+			message:
+				'The share committed but post-commit bookkeeping failed. The worker repairs it automatically; observe the job and do not replay.',
+			jobId,
+			recoveryStatusUrl,
+		};
+	}
+
+	if (
+		state === 'succeeded' ||
+		state === 'success' ||
+		state === 'finalized' ||
+		state === 'complete' ||
+		state === 'completed'
+	) {
+		return {
+			kind: 'succeeded',
+			message: 'Share job completed.',
+			jobId,
+			recoveryStatusUrl,
+		};
+	}
+
+	if (
+		state === 'queued' ||
+		state === 'running' ||
+		state === 'pending' ||
+		state === 'accepted' ||
+		state === 'failed_retrying'
+	) {
+		return {
+			kind: 'pending',
+			message: 'Share job is still running. Poll it; do not resend.',
+			jobId,
+			recoveryStatusUrl,
+		};
+	}
+
+	if (code === 'KA_SHARE_INVENTORY_SIGNER_UNAVAILABLE') {
+		return {
+			kind: 'signer_unavailable',
+			message:
+				'The node cannot sign the shared inventory for this asset. Configure the author signer and retry the same sealed asset.',
+			jobId,
+			recoveryStatusUrl,
+		};
+	}
+
+	if (state === 'failed' || state === 'error') {
+		return {
+			kind: 'failed',
+			message:
+				lastErrorMessage ??
+				`Share job failed${lastErrorCode ? ` (${lastErrorCode})` : ''}. Inspect the job before retrying.`,
+			jobId,
+			recoveryStatusUrl,
+		};
+	}
+
+	return {
+		kind: 'unknown',
+		message: 'Unrecognized share job state. Inspect the job and do not resend blindly.',
+		jobId,
+		recoveryStatusUrl,
+	};
+}
