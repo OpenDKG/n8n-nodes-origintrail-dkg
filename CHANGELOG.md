@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-03
+
+### Changed
+
+- Release workflow publishes with npm Trusted Publishing (OIDC) instead of a long-lived token.
+- Publish step skips an already-published version, and the package scan retries while npm propagates a new release.
+- README status and package repository metadata updated for the public npm release.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
