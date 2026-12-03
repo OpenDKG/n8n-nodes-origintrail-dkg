@@ -43,8 +43,9 @@ export function isQuad(value: unknown): value is Quad {
 		typeof record.subject === 'string' &&
 		typeof record.predicate === 'string' &&
 		typeof record.object === 'string' &&
-		record.subject.length > 0 &&
-		record.predicate.length > 0
+		record.subject.trim().length > 0 &&
+		record.predicate.trim().length > 0 &&
+		record.object.trim().length > 0
 	);
 }
 

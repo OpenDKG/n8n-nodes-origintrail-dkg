@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-origintrail-dkg",
+	"node": "n8n-nodes-origintrail-dkg.originTrailDkg",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Development"],

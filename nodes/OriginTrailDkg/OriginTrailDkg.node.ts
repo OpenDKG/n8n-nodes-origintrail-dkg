@@ -110,9 +110,8 @@ function contextGraphProperty(show: Record<string, string[]>): INodeProperties {
 		name: 'contextGraphId',
 		type: 'string',
 		default: '',
-		required: true,
 		description:
-			'Exact DKG Context Graph ID. Use the ID printed by the node or the project ID; do not guess it.',
+			'Exact DKG Context Graph ID. Leave empty to use the Default Context Graph ID from the credential.',
 		displayOptions: { show },
 	};
 }
@@ -561,12 +560,9 @@ export class OriginTrailDkg implements INodeType {
 			try {
 				const resource = stringParam(this, 'resource', itemIndex, 'agentMemory');
 				const operation = stringParam(this, 'operation', itemIndex, 'stageFinding');
-				const contextGraphId = stringParam(
-					this,
-					'contextGraphId',
-					itemIndex,
-					defaultContextGraphId,
-				).trim();
+				const contextGraphId =
+					stringParam(this, 'contextGraphId', itemIndex, '').trim() ||
+					defaultContextGraphId.trim();
 
 				if (!contextGraphId && !(resource === 'lifecycle' && operation === 'jobStatus')) {
 					throw new NodeOperationError(
@@ -647,7 +643,8 @@ async function runStage(
 		itemIndex,
 		'fail_if_shared',
 	) as StageUpdateMode;
-	const descriptor = await client.inspect(contextGraphId, kaName);
+	const identity = await client.identity();
+	const descriptor = await client.inspect(contextGraphId, kaName, identity.agentAddress);
 	const state = classifyAsset(descriptor);
 	const plan = planStage(state, updateMode);
 	if (plan.action === 'reject') {
@@ -665,7 +662,6 @@ async function runStage(
 		});
 	}
 
-	const identity = await client.identity();
 	const claimsParam = ctx.getNodeParameter('claims', itemIndex, {}) as {
 		claim?: Array<{ key?: string; value?: string }>;
 	};
@@ -719,10 +715,12 @@ async function runRecall(
 			itemIndex,
 		});
 	}
-	const limit = numberParam(ctx, 'limit', itemIndex, 10);
+	const limit = numberParam(ctx, 'limit', itemIndex, 50);
 	const scope = stringParam(ctx, 'memoryScope', itemIndex, 'wm_swm');
+	const simplify = booleanParam(ctx, 'simplify', itemIndex, true);
 	const identity: Identity = await client.identity();
 	let hits: IDataObject[] = [];
+	let rawResponse: unknown = null;
 	let retrievalMode = 'sparql-lexical-fallback';
 
 	if (scope === 'wm_swm') {
@@ -732,6 +730,7 @@ async function runRecall(
 			const record = isRecord(response) ? response : {};
 			if (Array.isArray(record.hits)) {
 				hits = record.hits as IDataObject[];
+				rawResponse = response;
 				retrievalMode = 'dkg-memory-search';
 				usedMemorySearch = true;
 			}
@@ -746,6 +745,7 @@ async function runRecall(
 				agentAddress: identity.agentAddress,
 				includeSharedMemory: true,
 			});
+			rawResponse = response;
 			hits = extractBindings(response);
 		}
 	} else {
@@ -756,8 +756,11 @@ async function runRecall(
 			sparql: buildKeywordQuery(query, limit),
 			agentAddress: identity.agentAddress,
 		});
+		rawResponse = response;
 		hits = extractBindings(response);
 	}
+
+	const data: IDataObject = simplify ? { hits } : { hits, raw: asJson(rawResponse) };
 
 	return {
 		summary: `Recalled ${hits.length} memory hit${hits.length === 1 ? '' : 's'}.`,
@@ -767,7 +770,7 @@ async function runRecall(
 			retrievalMode,
 			author: identity.agentAddress ?? null,
 		}) as unknown as IDataObject,
-		data: { hits },
+		data,
 	};
 }
 
@@ -1066,6 +1069,11 @@ async function runLifecycle(
 				predicate: String(quad.predicate ?? ''),
 				object: String(quad.object ?? ''),
 			}));
+			if (raw.length === 0) {
+				throw new NodeOperationError(ctx.getNode(), 'At least one quad is required.', {
+					itemIndex,
+				});
+			}
 			if (!raw.every(isQuad)) {
 				throw new NodeOperationError(
 					ctx.getNode(),
@@ -1141,7 +1149,8 @@ async function runQuery(
 		view,
 		sparql,
 		agentAddress: requestedAgent || identity.agentAddress,
-		includeSharedMemory: booleanParam(ctx, 'includeSharedMemory', itemIndex, true),
+		includeSharedMemory:
+			view === 'working-memory' ? booleanParam(ctx, 'includeSharedMemory', itemIndex, true) : undefined,
 	});
 	return {
 		summary: 'Query executed.',

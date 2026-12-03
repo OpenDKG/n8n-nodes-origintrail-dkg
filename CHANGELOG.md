@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-12-03
+
+### Fixed
+
+- `Default Context Graph ID` from credentials now actually applies when the node's Context Graph ID field is left empty.
+- `Stage Finding` now passes `agentAddress` when inspecting existing Working Memory drafts.
+- `Recall Memory` now honors `Simplify: false` by returning the raw DKG response alongside `hits`, and aligns its default `limit` fallback (`50`) with the node parameter default.
+- `Write Quads` now rejects empty quad lists and quads with an empty or whitespace-only `object`.
+- `Execute Query` only sends `includeSharedMemory` for `working-memory` views.
+- Shipped starter workflows (`examples/stage-finding.json` and `examples/working-memory-to-shared-memory.json`) now use the published community node type `n8n-nodes-origintrail-dkg.originTrailDkg` and omit local dev-instance export metadata.
+- Codex metadata (`OriginTrailDkg.node.json`) now uses the full `n8n-nodes-origintrail-dkg.originTrailDkg` identifier.
+
+### Changed
+
+- Narrowed npm package `files` to `dist/credentials` and `dist/nodes`, reducing the published tarball from ~3.1 MB to ~31.5 kB.
+- Replaced the placeholder monochrome circle SVG with a high-contrast OriginTrail knowledge-graph node icon (light and dark variants).
+- Added unit tests covering credential fallback, `agentAddress` on stage inspect, `simplify: false`, and quad validation (60 unit tests total).
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

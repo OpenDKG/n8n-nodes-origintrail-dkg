@@ -63,7 +63,7 @@ The package now exists, so a Trusted Publisher can be configured. This step **re
    - Workflow filename: `publish.yml`
    - Environment name: leave blank
    - Allowed actions: enable **`npm publish`** (leave `npm stage publish` enabled if shown)
-3. Publish a new patch version (`0.1.1`) within **2 days**. A new trusted publisher expires if its first successful publish is not completed in that window. The first OIDC publish validates the configuration.
+3. Publish a new patch version (e.g. `0.1.2`) within **2 days**. A new trusted publisher expires if its first successful publish is not completed in that window. The first OIDC publish validates the configuration.
 4. Confirm provenance came from the new tag, then delete the GitHub secret:
 
 ```bash

@@ -30,7 +30,7 @@ Low-level lifecycle operations remain available under an Advanced resource for o
 
 ## LLM-Wiki / autoresearch fit
 
-n8n is the orchestration layer where feeds, papers, repositories and chat turns become a research loop. The node is usable as an **n8n AI Agent tool**, so an agent can recall prior findings and stage new ones in the same conversation. A Curator approves the SHARE through a conversational approval step (Slack, Telegram or a Wait/Form fallback). That is the “retrieval, writing and verification collapse into one loop” shape the bounty asks for.
+n8n is the orchestration layer where feeds, papers, repositories and chat turns become a research loop. The node is usable as an **n8n AI Agent tool**, so an agent can recall prior findings and stage new ones in the same conversation. A Curator approves the SHARE through a conversational approval step (Slack, Telegram or a Wait/Form fallback), collapsing retrieval, writing and verification into one loop.
 
 ## Promotion path
 

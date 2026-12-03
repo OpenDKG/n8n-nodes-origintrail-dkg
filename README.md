@@ -10,7 +10,7 @@ It gives n8n workflows and n8n AI Agents an agent-first memory surface:
 
 Low-level lifecycle operations (create, write, finalize, share, pull, discard, inspect, job status) live under an **Advanced** resource.
 
-> **Status:** v0.1.1 is the current release (`n8n-nodes-origintrail-dkg@0.1.1`) with provenance. This node does **not** publish to Verifiable Memory, does **not** use TrueSeal, and does **not** support Dify or Mem0.
+> **Status:** v0.1.2 is the current release (`n8n-nodes-origintrail-dkg@0.1.2`) with provenance. This node does **not** publish to Verifiable Memory, does **not** use TrueSeal, and does **not** support Dify or Mem0.
 
 ## Requirements
 

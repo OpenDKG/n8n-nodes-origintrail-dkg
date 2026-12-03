@@ -112,3 +112,23 @@ describe('SPARQL helpers', () => {
 		expect(query).toContain('"dkg"');
 	});
 });
+
+describe('isQuad', () => {
+	it('accepts quads with non-empty subject, predicate and object', () => {
+		expect(
+			isQuad({ subject: 'urn:s', predicate: 'https://schema.org/name', object: '"Atlas"' }),
+		).toBe(true);
+	});
+
+	it('rejects quads with empty or whitespace-only fields', () => {
+		expect(isQuad({ subject: 'urn:s', predicate: 'https://schema.org/name', object: '' })).toBe(
+			false,
+		);
+		expect(isQuad({ subject: 'urn:s', predicate: 'https://schema.org/name', object: '   ' })).toBe(
+			false,
+		);
+		expect(isQuad({ subject: ' ', predicate: 'https://schema.org/name', object: '"x"' })).toBe(
+			false,
+		);
+	});
+});

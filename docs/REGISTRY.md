@@ -2,7 +2,7 @@
 
 The pre-filled entry is `registry/n8n-nodes-origintrail-dkg.json`.
 
-Before opening the PR, the package must be published to npm (done: `0.1.1` with provenance). Trusted Publishing (OIDC) is a follow-up hardening item and does not block the registry PR; see [`PUBLISHING.md`](PUBLISHING.md).
+Before opening the PR, the package must be published to npm (done: `0.1.2` with provenance). Trusted Publishing (OIDC) is a follow-up hardening item and does not block the registry PR; see [`PUBLISHING.md`](PUBLISHING.md).
 
 ## Steps
 
@@ -22,7 +22,7 @@ node scripts/security-checks.mjs integrations/n8n-nodes-origintrail-dkg.json
 
 The entry is expected to pass with **0 errors / 0 warnings**. It was validated locally with the schema and scripts at the time of scaffolding.
 
-5. Open a PR titled `Add OriginTrail DKG for n8n`, tagged `cfi-dkgv10-r1`.
+5. Open a PR titled `Add OriginTrail DKG for n8n`.
 6. Include the design brief, demo link, security notes and the 6-month maintenance commitment.
 
 ## Why `install.kind: "manual"`
