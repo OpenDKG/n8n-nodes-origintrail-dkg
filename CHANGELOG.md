@@ -2,7 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-03
+
+### Added
+
+- Demo walkthrough video and screenshots for the Working Memory → Shared Working Memory → recall flow.
+
+### Fixed
+
+- Recall and Graph Query now preserve flat string bindings returned by the DKG SPARQL endpoint; previously they appeared as empty objects.
+- Free-text recall tokenizes the query and matches any keyword instead of the whole phrase.
 
 ### Changed
 

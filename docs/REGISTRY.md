@@ -2,7 +2,7 @@
 
 The pre-filled entry is `registry/n8n-nodes-origintrail-dkg.json`.
 
-Before opening the PR, complete [`PUBLISHING.md`](PUBLISHING.md): the package must be published to npm and the temporary bypass-2FA token must be replaced by Trusted Publishing (OIDC).
+Before opening the PR, the package must be published to npm (done: `0.1.0` with provenance). Trusted Publishing (OIDC) is a follow-up hardening item and does not block the registry PR; see [`PUBLISHING.md`](PUBLISHING.md).
 
 ## Steps
 

@@ -10,7 +10,7 @@ It gives n8n workflows and n8n AI Agents an agent-first memory surface:
 
 Low-level lifecycle operations (create, write, finalize, share, pull, discard, inspect, job status) live under an **Advanced** resource.
 
-> **Status:** v0.1.0 is published on npm (`n8n-nodes-origintrail-dkg@0.1.0`) with provenance. This node does **not** publish to Verifiable Memory, does **not** use TrueSeal, and does **not** support Dify or Mem0.
+> **Status:** v0.1.1 is the current release (`n8n-nodes-origintrail-dkg@0.1.1`) with provenance. This node does **not** publish to Verifiable Memory, does **not** use TrueSeal, and does **not** support Dify or Mem0.
 
 ## Requirements
 
@@ -132,7 +132,13 @@ Advanced recovery fields are 10.1.x-era; handle unknown codes generically on 10.
 
 ## Demo
 
-A recorded walkthrough will be linked here after the first end-to-end run: AI Agent stages a finding, a Curator approves in Slack (or the Wait/Form fallback), the asset is shared to SWM with `swmShared: true`, and a second agent recalls it with provenance.
+[Watch the 29-second walkthrough](docs/demo.mp4): an n8n workflow stages a research finding in Working Memory, seals it, shares it to Shared Working Memory after an explicit Curator confirmation, and recalls it with provenance.
+
+![OriginTrail DKG workflow in n8n](docs/demo-workflow.png)
+
+![Recall output with provenance](docs/demo-recall-json.png)
+
+The final Recall output shows `swmShared: true`, `trustWeight: 1.15`, and one SPARQL binding containing the finding text.
 
 ## Publishing
 

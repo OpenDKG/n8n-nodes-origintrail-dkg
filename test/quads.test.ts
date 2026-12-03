@@ -95,10 +95,20 @@ describe('SPARQL helpers', () => {
 		expect(escapeSparqlString('a "b" \\ c\n')).toBe('a \\"b\\" \\\\ c\\n');
 	});
 
-	it('builds a bounded keyword query', () => {
-		const query = buildKeywordQuery('dkg "memory"', 500);
+	it('builds a bounded keyword query from tokens', () => {
+		const query = buildKeywordQuery('Curator approval', 500);
 		expect(query).toContain('CONTAINS');
 		expect(query).toContain('LIMIT 100');
-		expect(query).toContain('dkg \\"memory\\"');
+		expect(query).toContain('"curator"');
+		expect(query).toContain('"approval"');
+		expect(query).toContain('||');
+	});
+
+	it('drops stopwords and strips punctuation', () => {
+		const query = buildKeywordQuery('the "memory" of dkg', 10);
+		expect(query).not.toContain('"the"');
+		expect(query).not.toContain('"of"');
+		expect(query).toContain('"memory"');
+		expect(query).toContain('"dkg"');
 	});
 });

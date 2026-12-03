@@ -86,3 +86,11 @@ The working flow is:
 ### `/api/memory/search`
 
 The local 10.0.26 skill does **not** document it, but the route exists on the node. Treat it as a capability probe: try it, and fall back to the lexical SPARQL query when it returns 404 or an unexpected shape. Label the result `dkg-memory-search` or `sparql-lexical-fallback`; never call the SPARQL fallback semantic.
+
+### SPARQL response shape
+
+The DKG `/api/query` endpoint returns `{ "result": { "type": "bindings", "bindings": [{ "s": "...", "p": "...", "o": "..." }] } }` — cells are plain strings, not SPARQL-JSON `{ type, value }` objects. `extractBindings` accepts both shapes; keep that dual handling when changing the client.
+
+### Recall keyword matching
+
+`buildKeywordQuery` tokenizes free text, drops common stopwords, and ORs `CONTAINS` filters (max 8 tokens). A single keyword still works; the whole phrase is the fallback when every token is a stopword. The demo uses `Curator` to return one precise binding.

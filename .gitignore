@@ -13,3 +13,10 @@ yarn-error.log*
 docs/dkg-skill.md
 docs/dkg-skill.meta.json
 test/integration/.env.local
+docs/demo-*.webm
+docs/demo-frame-*.png
+docs/demo-preflight.png
+docs/demo-recall.png
+docs/demo-recall-curator.png
+docs/demo-recall-output.png
+docs/demo-contact-sheet.png

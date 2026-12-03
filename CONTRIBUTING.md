@@ -21,7 +21,7 @@ Use Node.js 24+. For a live DKG node, prefer a dev/testnet node and a disposable
 - [ ] `npm run test:setup` + `npm run test:integration` pass against a disposable dev/testnet node (or the live suite is intentionally skipped). The test uses a custodial agent token, not the node-admin token.
 - [ ] `npx @n8n/scan-community-package .` passes locally.
 - [ ] The registry entry validates with `OriginTrail/dkg-integrations` `scripts/validate.mjs` and `scripts/security-checks.mjs`.
-- [ ] `docs/PUBLISHING.md` is complete: the first npm publish is done and the temporary bypass token has been replaced by Trusted Publishing (OIDC).
+- [ ] `docs/PUBLISHING.md` is current: `0.1.0` is published with provenance; Trusted Publishing (OIDC) is a tracked follow-up and does not block the registry PR.
 - [ ] No token, Context Graph secret, peer ID or generated `docs/dkg-skill.md` is committed.
 - [ ] The design brief and README are updated if behavior changed.
 

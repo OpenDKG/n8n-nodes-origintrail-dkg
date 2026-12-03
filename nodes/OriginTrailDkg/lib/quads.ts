@@ -113,8 +113,61 @@ export function escapeSparqlString(value: string): string {
 		.replace(/\t/g, '\\t');
 }
 
+const KEYWORD_STOPWORDS = new Set([
+	'a',
+	'an',
+	'and',
+	'are',
+	'as',
+	'at',
+	'be',
+	'by',
+	'did',
+	'do',
+	'does',
+	'for',
+	'from',
+	'had',
+	'has',
+	'have',
+	'in',
+	'is',
+	'it',
+	'its',
+	'my',
+	'of',
+	'on',
+	'or',
+	'our',
+	'that',
+	'the',
+	'this',
+	'to',
+	'was',
+	'were',
+	'what',
+	'when',
+	'where',
+	'which',
+	'who',
+	'why',
+	'with',
+	'your',
+]);
+
 export function buildKeywordQuery(text: string, limit: number): string {
 	const safeLimit = Math.max(1, Math.min(Math.trunc(limit), 100));
-	const escaped = escapeSparqlString(text);
-	return `SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(CONTAINS(LCASE(STR(?o)), LCASE("${escaped}"))) } LIMIT ${safeLimit}`;
+	const tokens = Array.from(
+		new Set(
+			text
+				.toLowerCase()
+				.split(/[^\p{L}\p{N}]+/u)
+				.filter((token) => token.length >= 2 && !KEYWORD_STOPWORDS.has(token)),
+		),
+	).slice(0, 8);
+	const terms = tokens.length > 0 ? tokens : [text.trim()].filter(Boolean);
+	const filters = terms
+		.map((term) => `CONTAINS(LCASE(STR(?o)), LCASE("${escapeSparqlString(term)}"))`)
+		.join(' || ');
+	return `SELECT ?s ?p ?o WHERE { ?s ?p ?o . FILTER(${filters || 'false'}) } LIMIT ${safeLimit}`;
 }

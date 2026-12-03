@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-origintrail-dkg",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n community node for OriginTrail DKG v10 Working and Shared Working Memory.",
 	"license": "MIT",
 	"homepage": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg",

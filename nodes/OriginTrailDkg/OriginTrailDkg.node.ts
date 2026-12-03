@@ -64,7 +64,7 @@ function asJson(value: unknown): IDataObject {
 	return { value } as IDataObject;
 }
 
-function extractBindings(response: unknown): IDataObject[] {
+export function extractBindings(response: unknown): IDataObject[] {
 	if (!isRecord(response)) return [];
 	const result = isRecord(response.result) ? response.result : undefined;
 	const results = isRecord(response.results) ? response.results : undefined;
@@ -77,6 +77,8 @@ function extractBindings(response: unknown): IDataObject[] {
 		for (const [key, cell] of Object.entries(row)) {
 			if (isRecord(cell) && 'value' in cell) {
 				output[key] = String(cell.value);
+			} else if (cell !== null && cell !== undefined) {
+				output[key] = String(cell);
 			}
 		}
 		return output;
