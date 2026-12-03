@@ -1,6 +1,8 @@
 # Example Workflows
 
-Two workflows are planned. Export them from a working n8n instance after the node is installed; do not hand-fake the JSON.
+`stage-finding.json` is an importable starter: Manual Trigger → research item → **Stage Finding**. Replace the Context Graph placeholder and select the credential.
+
+The two full workflows below are planned. Export them from a working n8n instance after the node is installed; do not hand-fake the JSON.
 
 ## 1. `autoresearch-llm-wiki-curator.json`
 

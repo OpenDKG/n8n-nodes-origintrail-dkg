@@ -1,0 +1,65 @@
+{
+	"name": "OriginTrail DKG - Stage Finding (starter)",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "b0a1c2d3-0001-4000-8000-000000000001",
+			"name": "When clicking Execute",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"jsCode": "return [{ json: { topic: 'Working Memory provenance', summary: 'DKG v10 separates private drafts from shared knowledge.', sourceUrl: 'https://docs.origintrail.io/' } }];"
+			},
+			"id": "b0a1c2d3-0002-4000-8000-000000000002",
+			"name": "Research item",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [220, 0]
+		},
+		{
+			"parameters": {
+				"resource": "agentMemory",
+				"operation": "stageFinding",
+				"contextGraphId": "REPLACE_WITH_CONTEXT_GRAPH_ID",
+				"kaName": "",
+				"topic": "={{ $json.topic }}",
+				"summary": "={{ $json.summary }}",
+				"sourceUrl": "={{ $json.sourceUrl }}",
+				"sealAfterWrite": true,
+				"updateMode": "fail_if_shared",
+				"claims": {}
+			},
+			"id": "b0a1c2d3-0003-4000-8000-000000000003",
+			"name": "Stage Finding",
+			"type": "originTrailDkg",
+			"typeVersion": 1,
+			"position": [460, 0]
+		},
+		{
+			"parameters": {
+				"content": "## Setup\n1. Install n8n-nodes-origintrail-dkg.\n2. Create an OriginTrail DKG API credential.\n3. Replace REPLACE_WITH_CONTEXT_GRAPH_ID with a real Context Graph ID.\n4. Execute.\n\nThe asset stays private in Working Memory. Sharing is a separate, explicit Curator action."
+			},
+			"id": "b0a1c2d3-0004-4000-8000-000000000004",
+			"name": "Setup",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [0, 220]
+		}
+	],
+	"connections": {
+		"When clicking Execute": {
+			"main": [[{ "node": "Research item", "type": "main", "index": 0 }]]
+		},
+		"Research item": {
+			"main": [[{ "node": "Stage Finding", "type": "main", "index": 0 }]]
+		}
+	},
+	"active": false,
+	"settings": { "executionOrder": "v1" },
+	"versionId": "b0a1c2d3-0005-4000-8000-000000000005",
+	"meta": { "templateCredsSetupCompleted": false },
+	"tags": []
+}

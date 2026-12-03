@@ -19,3 +19,5 @@
 ## Test node
 
 The local node on port 9320 is a mainnet-base edge node with the publisher disabled. Use a **dev/testnet** node and a test Context Graph for integration tests. Do not run write/share tests against mainnet.
+
+The live suite is `test/integration/live.test.ts`; it is skipped unless `DKG_TEST_NODE_URL`, `DKG_TEST_AUTH_TOKEN`, `DKG_TEST_CG_ID` and `DKG_TEST_ALLOW_WRITES=true` are set. Run it with `npm run test:integration`.

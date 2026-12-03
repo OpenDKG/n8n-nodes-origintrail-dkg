@@ -34,6 +34,7 @@
 		"lint:fix": "n8n-node lint --fix",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"test:integration": "vitest run test/integration/live.test.ts",
 		"typecheck": "tsc --noEmit",
 		"scan": "npm run build && npx @n8n/scan-community-package .",
 		"discover": "node scripts/discover.mjs",

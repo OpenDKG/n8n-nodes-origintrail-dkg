@@ -18,6 +18,7 @@ Use Node.js 24+. For a live DKG node, prefer a dev/testnet node and a disposable
 - [ ] `npm run lint` passes (warnings should be understood).
 - [ ] `npm run build` passes.
 - [ ] `npm test` passes.
+- [ ] `npm run test:integration` passes against a disposable dev/testnet node (or is intentionally skipped).
 - [ ] `npx @n8n/scan-community-package .` passes locally.
 - [ ] The registry entry validates with `OriginTrail/dkg-integrations` `scripts/validate.mjs` and `scripts/security-checks.mjs`.
 - [ ] No token, Context Graph secret, peer ID or generated `docs/dkg-skill.md` is committed.
