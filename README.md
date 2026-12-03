@@ -140,7 +140,7 @@ The pre-filled entry is in `registry/n8n-nodes-origintrail-dkg.json`. Copy it to
 
 ## Maintenance
 
-Maintainer: `<your name / GitHub handle>`. Minimum support window: **6 months post-merge**. Security reports: see `SECURITY.md`.
+Maintainer: **@a-51-50**. Minimum support window: **6 months post-merge**. Security reports: see `SECURITY.md`.
 
 ## License
 

@@ -6,12 +6,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg#credentials"
+				"url": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg#credentials"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg"
+				"url": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg"
 			}
 		]
 	}

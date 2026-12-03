@@ -6,8 +6,8 @@ The pre-filled entry is `registry/n8n-nodes-origintrail-dkg.json`.
 
 1. Fork `https://github.com/OriginTrail/dkg-integrations`.
 2. Copy the entry to `integrations/n8n-nodes-origintrail-dkg.json`.
-3. Replace:
-   - `@your-handle` and the repository URLs
+3. Confirm or update:
+   - maintainer, repository, design-brief and demo URLs (already set for `a-51-50`)
    - `commit` with the full 40-character release SHA
    - the npm version in `security.notes` with the published version
 4. Run the registry validators from the fork:

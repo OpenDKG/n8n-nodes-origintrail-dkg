@@ -10,7 +10,7 @@ export class OriginTrailDkgApi implements ICredentialType {
 
 	displayName = 'OriginTrail DKG API';
 
-	documentationUrl = 'https://github.com/your-handle/n8n-nodes-origintrail-dkg#credentials';
+	documentationUrl = 'https://github.com/a-51-50/n8n-nodes-origintrail-dkg#credentials';
 
 	icon = 'file:origintrail.svg' as const;
 

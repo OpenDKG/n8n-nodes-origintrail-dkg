@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"description": "n8n community node for OriginTrail DKG v10 Working and Shared Working Memory.",
 	"license": "MIT",
-	"homepage": "https://github.com/your-handle/n8n-nodes-origintrail-dkg",
+	"homepage": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg",
 	"keywords": [
 		"n8n-community-node-package",
 		"origintrail",
@@ -13,15 +13,15 @@
 		"llm-wiki"
 	],
 	"author": {
-		"name": "Your Name",
-		"email": "you@example.com"
+		"name": "a-51-50",
+		"email": "51213010+a-51-50@users.noreply.github.com"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg.git"
+		"url": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg.git"
 	},
 	"bugs": {
-		"url": "https://github.com/your-handle/n8n-nodes-origintrail-dkg/issues"
+		"url": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg/issues"
 	},
 	"engines": {
 		"node": ">=24"
