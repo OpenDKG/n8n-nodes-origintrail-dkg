@@ -7,17 +7,17 @@ This file records the npm bootstrap, the first release, and the migration to Tru
 ## Current state
 
 - Package: `n8n-nodes-origintrail-dkg`.
-- **`0.1.1` is the current live release**, published `2026-12-03T19:18:27Z`.
-  - shasum: `2a1702e1f47ca1d2ce2d21ccdaead988be09d7b7`
-  - provenance source: `github.com/a-51-50/n8n-nodes-origintrail-dkg@619b973`
-  - `npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.1` → passed all security checks.
+- **`0.1.2` is the current live release**, published `2026-12-03` via GitHub Actions (`47196255208`).
+  - provenance source: `github.com/a-51-50/n8n-nodes-origintrail-dkg@c7508ba`
+  - `npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.2` → passed all security checks.
+- `0.1.1` was published `2026-12-03T19:18:27Z` (`shasum: 2a1702e1f47ca1d2ce2d21ccdaead988be09d7b7`, provenance `619b973`).
 - `0.1.0` was the first live release (`2026-12-03T16:48:53Z`, provenance `4c0e94b`).
 - npm holds each new version for a few minutes before it appears in `dist-tags`. The publish workflow retries the scan for up to 6 minutes, so the tag run finishes green once the package is visible.
 - GitHub repo: `https://github.com/a-51-50/n8n-nodes-origintrail-dkg`.
 - Workflow: `.github/workflows/publish.yml`, triggered by tags matching `*.*.*` and by manual dispatch.
 - The workflow is **OIDC-ready** but currently falls back to the `NPM_TOKEN` GitHub Actions secret: if no trusted publisher exists, npm uses the token; once OIDC is configured, npm prefers OIDC automatically.
 - It is idempotent: if the version is already on npm it skips publishing and only runs the scanner.
-- Tag `0.1.0` points at `4c0e94b`; tag `0.1.1` points at `619b973`.
+- Tag `0.1.0` points at `4c0e94b`; tag `0.1.1` points at `619b973`; tag `0.1.2` points at `c7508ba`.
 - First release notes: npm created the public `0.0.0-stage` placeholder and released `0.1.0` a few minutes later, after the new-package review. The original publish run (`47150692366`) failed only in its post-publish scan because the package was still unavailable at that moment. The scan passes now; the workflow retries it for future releases.
 - **Trusted Publishing is deferred (2026-12-03).** npm requires a security key / Windows Hello for 2FA, and this PC has Windows Hello disabled (`NgcSet: NO`), so device registration failed with `Device registration failed`. The temporary token stays valid until OIDC is set up.
 

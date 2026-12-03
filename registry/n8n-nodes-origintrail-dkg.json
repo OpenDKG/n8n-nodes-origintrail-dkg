@@ -17,13 +17,13 @@
 		"name": "a-51-50"
 	},
 	"repo": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg",
-	"commit": "619b973f44223a6e82db060e3ce75cc69b29222d",
+	"commit": "c7508ba7c989a6f0079f18f72b9daba32b7edfab",
 	"license": "MIT",
 	"requiresDkgNodeVersion": ">=10.0.0",
 	"memoryLayers": ["WM", "SWM"],
 	"v10PrimitivesUsed": ["ContextGraph", "KnowledgeAsset", "Assertion", "Entity", "Curator"],
 	"publicInterfacesUsed": ["http-api"],
-	"targetAgents": ["generic-HTTP", "AutoResearch"],
+	"targetAgents": ["generic-HTTP"],
 	"install": {
 		"kind": "manual",
 		"docsUrl": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg#install",
@@ -40,7 +40,7 @@
 			"POST /api/knowledge-assets/{name}/wm/discard"
 		],
 		"credentialsHandled": [],
-		"notes": "Talks only to the operator-configured DKG node URL (local or remote); no other network egress. The DKG bearer token is stored in n8n Credentials, not in this entry; use an agent-scoped token, never the node-admin token. The only Curator-authority operation is swm/share, invoked only after an explicit approval workflow with nonce, approver allowlist and expiry. No auto-share, no VM operations, no postinstall scripts. Read-only calls (GET /api/agent/identity, GET /api/knowledge-assets/{name}, POST /api/query, GET /api/knowledge-assets/swm/share-jobs/{jobId}) are not listed as write authority. npm package: n8n-nodes-origintrail-dkg@0.1.1; publish with GitHub Actions npm provenance."
+		"notes": "Talks only to the operator-configured DKG node URL (local or remote); no other network egress. The DKG bearer token is stored in n8n Credentials, not in this entry; use an agent-scoped token, never the node-admin token. The only Curator-authority operation is swm/share, invoked only after an explicit approval workflow with nonce, approver allowlist and expiry. No auto-share, no VM operations, no postinstall scripts. Read-only calls (GET /api/agent/identity, GET /api/knowledge-assets/{name}, POST /api/query, GET /api/knowledge-assets/swm/share-jobs/{jobId}) are not listed as write authority. npm package: n8n-nodes-origintrail-dkg@0.1.2; publish with GitHub Actions npm provenance."
 	},
 	"trustTier": "community",
 	"designBrief": "https://github.com/a-51-50/n8n-nodes-origintrail-dkg/blob/main/docs/DESIGN_BRIEF.md",
