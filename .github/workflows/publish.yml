@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - '*.*.*'
+  workflow_dispatch:
 
 permissions:
   id-token: write
@@ -13,14 +14,12 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
-          cache: npm
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: npm ci
@@ -34,16 +33,23 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Publish with provenance
+      - name: Publish with provenance (OIDC)
         run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "n8n-nodes-origintrail-dkg@$VERSION" version >/dev/null 2>&1; then
+            echo "n8n-nodes-origintrail-dkg@$VERSION is already published; skipping publish."
+          else
+            npm publish --provenance --access public
           fi
-          npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Scan the published package
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          npx @n8n/scan-community-package "n8n-nodes-origintrail-dkg@$VERSION"
+          for attempt in 1 2 3 4 5 6; do
+            if npx @n8n/scan-community-package "n8n-nodes-origintrail-dkg@$VERSION"; then
+              exit 0
+            fi
+            echo "Scan attempt $attempt failed; retrying in 20s..."
+            sleep 20
+          done
+          exit 1

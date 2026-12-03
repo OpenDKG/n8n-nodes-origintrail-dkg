@@ -2,74 +2,75 @@
 
 Last updated: **2026-12-03**
 
-This file records the one-time npm bootstrap and the follow-up migration to Trusted Publishing. It exists so the release does not depend on anyone remembering a chat.
+This file records the npm bootstrap, the first release, and the migration to Trusted Publishing. It exists so the release does not depend on anyone remembering a chat.
 
 ## Current state
 
-- Package: `n8n-nodes-origintrail-dkg`, version `0.1.0`.
+- Package: `n8n-nodes-origintrail-dkg`.
+- **`0.1.0` is live** on npm, published `2026-12-03T16:48:53Z`.
+  - shasum: `48b73a82f2deadc374e036b853b6acc43ff98a0a`
+  - provenance source: `github.com/a-51-50/n8n-nodes-origintrail-dkg@4c0e94b`
+  - `npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.0` → passed all security checks.
 - GitHub repo: `https://github.com/a-51-50/n8n-nodes-origintrail-dkg`.
-- Workflow: `.github/workflows/publish.yml`, triggered by tags matching `*.*.*`.
-- The workflow currently authenticates to npm with the `NPM_TOKEN` GitHub Actions secret and runs `npm publish --provenance --access public` on Node 24.
-- Tag `0.1.0` exists. The first publish run (`47150692366`) reached the npm registry but was rejected with `E403` because the token did not have **Bypass 2FA** enabled.
-- npm v12 removed classic tokens; only granular access tokens exist. Bypass-2FA direct publishing is being deprecated; plan the switch to Trusted Publishing (OIDC).
+- Workflow: `.github/workflows/publish.yml`, triggered by tags matching `*.*.*` and by manual dispatch.
+- The workflow no longer uses a token. It relies on OIDC (`permissions.id-token: write`) and is idempotent: if the version is already on npm it skips publishing and only runs the scanner.
+- Tag `0.1.0` points at `4c0e94b`.
+- First release notes: npm created the public `0.0.0-stage` placeholder and released `0.1.0` a few minutes later, after the new-package review. The original publish run (`47150692366`) failed only in its post-publish scan because the package was still unavailable at that moment. The scan passes now; the workflow retries it for future releases.
 
-## One-time first publish (bootstrap)
+## One-time first publish (completed)
 
-1. Create a **Granular Access Token** on npmjs.com:
+1. A **Granular Access Token** was created on npmjs.com with:
    - `Read and write (publish and stage)`
    - **All Packages**
    - **Bypass two-factor authentication** enabled
-   - Short expiration (1 day if possible; otherwise the default short window)
-2. Put it only in the GitHub Actions secret:
+   - Short expiration
+2. The token was stored only in the GitHub Actions secret:
 
 ```bash
 gh secret set NPM_TOKEN --repo a-51-50/n8n-nodes-origintrail-dkg
 ```
 
-3. Re-run the failed publish job (the tag and package version are unchanged):
-
-```bash
-gh run rerun 47150692366 --repo a-51-50/n8n-nodes-origintrail-dkg --failed
-```
-
-4. Verify the published package and provenance:
+3. The failed publish job was re-run; `0.1.0` went live.
+4. The published package and provenance were verified:
 
 ```bash
 npm view n8n-nodes-origintrail-dkg@0.1.0
 npx @n8n/scan-community-package n8n-nodes-origintrail-dkg@0.1.0
 ```
 
-5. Delete the bypass-2FA token on npmjs.com after the package is live.
+> Security: a bypass-2FA token with All Packages can publish anything under the account. Keep it short-lived, never commit it, and delete it as soon as OIDC is validated.
 
-> Security: a bypass-2FA token with All Packages can publish anything under the account. Keep it short-lived, never commit it, and delete it immediately after the first publish.
+## Remaining: switch to Trusted Publishing (OIDC)
 
-## After the first publish: switch to Trusted Publishing (OIDC)
+The package now exists, so a Trusted Publisher can be configured. This step **requires interactive 2FA on npmjs.com**; a bypass-2FA token is explicitly forbidden from changing trust settings (`E403`), which is why it cannot be automated with the token.
 
-npm requires the package to exist before a Trusted Publisher can be configured. That is why the first publish uses a short-lived token.
-
-1. Open the package settings on npmjs.com → **Trusted Publisher** → **GitHub Actions**.
-2. Configure:
+1. Open **https://www.npmjs.com/package/n8n-nodes-origintrail-dkg/settings** (Package → Settings → **Trusted Publisher** → **GitHub Actions**) and sign in with 2FA.
+2. Configure exactly:
    - Organization or user: `a-51-50`
    - Repository: `n8n-nodes-origintrail-dkg`
    - Workflow filename: `publish.yml`
-   - Environment: leave blank
-   - Allowed actions: enable `npm publish` (and `npm stage publish` if desired)
-3. Remove the `NPM_TOKEN` secret from GitHub:
+   - Environment name: leave blank
+   - Allowed actions: enable **`npm publish`** (leave `npm stage publish` enabled if shown)
+3. Publish a new patch version (`0.1.1`) within **2 days**. A new trusted publisher expires if its first successful publish is not completed in that window. The first OIDC publish validates the configuration.
+4. Confirm provenance came from the new tag, then delete the GitHub secret:
 
 ```bash
 gh secret delete NPM_TOKEN --repo a-51-50/n8n-nodes-origintrail-dkg
 ```
 
-4. Update `.github/workflows/publish.yml`:
-   - Keep `permissions.id-token: write` and `contents: read`.
-   - Remove the `npm config set //registry.npmjs.org/:_authToken ...` line.
-   - Remove the `NODE_AUTH_TOKEN` environment variable from the publish step.
-   - Keep `npm publish --provenance --access public`; npm automatically uses OIDC when the package has a trusted publisher.
-5. Confirm the workflow uses npm `11.5.1+` and Node `22.14+`; it currently uses Node 24.
-6. Push a new version tag and confirm the OIDC publish.
-7. Recommended hardening after OIDC works: package Settings → Publishing access → **Require two-factor authentication and disallow tokens**.
+5. Delete the temporary bypass-2FA token on npmjs.com → Access Tokens.
+6. Recommended hardening: Package → Settings → **Publishing access** → **Require two-factor authentication and disallow tokens** → Update Package Settings.
 
-## If a bypass token is not acceptable
+The workflow is already prepared for this:
+
+- `permissions.id-token: write` and `contents: read`.
+- No `NODE_AUTH_TOKEN`, no `.npmrc` auth line.
+- `npm publish --provenance --access public`; npm automatically uses OIDC when a trusted publisher exists.
+- Node 24, which satisfies npm CLI `11.5.1+` / Node `22.14+`.
+- The publish step skips an already-published version, so a re-run cannot fail on a duplicate.
+- The scan step retries for up to two minutes, avoiding the `0.1.0` race.
+
+## If OIDC is not acceptable
 
 Use **staged publishing** instead:
 
